@@ -16,6 +16,10 @@ on:
       api:
         description: Emulator API level for the smoke test
         default: '34'
+      previews:
+        description: Also render every screen at tablet and desktop sizes (test_preview) for the store listing
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -59,6 +63,24 @@ jobs:
           if flutter analyze --no-pub > ../out/analyze.txt 2>&1; then echo "analyze: clean"; else echo "analyze: issues"; fi
           if flutter test --no-pub test/ > ../out/test.txt 2>&1; then echo "tests: passed"; else echo "tests: FAILED"; fi
           tail -1 ../out/test.txt | grep -oE '\+[0-9]+( -[0-9]+)?' || true
+      - name: Store previews (tablet and desktop sizes)
+        if: inputs.previews
+        working-directory: app
+        run: |
+          SCREENS=01_welcome,03_home,04_home_hidden,06_add_apps,07_app_sheet,08_lock,10_settings,11_how
+          for spec in tablet7:1440x2560:2 tablet10:1800x3200:2 wide:2560x1440:2; do
+            name=${spec%%:*}; rest=${spec#*:}; size=${rest%%:*}; dpr=${rest#*:}
+            echo "== $name $size dpr $dpr" >> ../out/previews.txt
+            if ! PREVIEW_SIZE=$size PREVIEW_DPR=$dpr PREVIEW_ONLY=$SCREENS PREVIEW_OUT=../out/previews/$name \
+                flutter test --no-pub test_preview/preview_test.dart >> ../out/previews.txt 2>&1; then
+              echo "previews $name: errors (see previews.txt), retrying one screen at a time"
+              for s in ${SCREENS//,/ }; do
+                PREVIEW_SIZE=$size PREVIEW_DPR=$dpr PREVIEW_ONLY=$s PREVIEW_OUT=../out/previews/$name \
+                  flutter test --no-pub test_preview/preview_test.dart >> ../out/previews.txt 2>&1 || echo "preview failed: $name $s"
+              done
+            fi
+          done
+          ls ../out/previews/*
       - name: Signing
         working-directory: app/android
         env:
