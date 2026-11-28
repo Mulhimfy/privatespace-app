@@ -17,7 +17,7 @@ on:
         description: Emulator API level for the smoke test
         default: '34'
       previews:
-        description: Also render every screen at tablet and desktop sizes (test_preview) for the store listing
+        description: Also render every screen at tablet, desktop and foldable sizes (test_preview) for the store listing
         type: boolean
         default: false
 
@@ -68,7 +68,8 @@ jobs:
         working-directory: app
         run: |
           SCREENS=01_welcome,03_home,04_home_hidden,06_add_apps,07_app_sheet,08_lock,10_settings,11_how
-          for spec in tablet7:1440x2560:2 tablet10:1800x3200:2 wide:2560x1440:2; do
+          # tablets / desktop / XR (9:16), landscape, and foldables: unfolded 1:1 and 4:3, outer screen 10:16
+          for spec in tablet7:1440x2560:2 tablet10:1800x3200:2 wide:2560x1440:2 fold11:1840x1840:2.2 fold43:2400x1800:2.2 fold1016:1200x1920:2.5; do
             name=${spec%%:*}; rest=${spec#*:}; size=${rest%%:*}; dpr=${rest#*:}
             echo "== $name $size dpr $dpr" >> ../out/previews.txt
             if ! PREVIEW_SIZE=$size PREVIEW_DPR=$dpr PREVIEW_ONLY=$SCREENS PREVIEW_OUT=../out/previews/$name \
