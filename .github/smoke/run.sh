@@ -213,7 +213,8 @@ sleep 4
 # ---- 7. PIN lock ----
 tap "Settings" 3 full
 shot 12_settings 3
-tap "App lock" 3 full
+# The first row of a group can carry its overline in one label ("LOCK\nApp lock"): match by "contains".
+tap "App lock" 3
 sleep 2
 shot 13_pin_setup 1
 for d in 1 2 3 4; do tap "$d" 2 full; done
