@@ -239,7 +239,8 @@ adb shell input swipe 540 1900 540 500 300
 sleep 1
 adb shell input swipe 540 1900 540 500 300
 sleep 2
-tap "Delete space" 3 full
+# 1.0.6+: the row is "Turn off and remove Private Space"; older builds say "Delete space".
+if seen "Turn off and remove"; then tap "Turn off and remove" 3; else tap "Delete space" 3 full; fi
 sleep 2
 shot 17_delete_confirm 1
 tap "Delete space" 3 full
